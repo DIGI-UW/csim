@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Publish an explicitly requested review candidate without waiting for CI/main.
+# For the standard profile, a fourth argument imports only that package, e.g.
+# client-update-review, which keeps Beth's September 17 edits.
 # The exact revision must already be on a remote branch. Existing data is retained.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 action="${1:?Use stage, activate or assets}"
 revision="${2:?Use a full committed revision}"
 profile="${3:?Use corrected, standard or development}"
+only="${4:-}"
+[[ -z "$only" || ( "$profile" == standard && "$only" == client-update-review ) ]] || { echo 'Only client-update-review can be imported alone.' >&2; exit 2; }
 [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || exit 2
 case "$profile" in corrected|standard|development) ;; *) exit 2 ;; esac
 git cat-file -e "$revision^{commit}"
@@ -16,9 +20,9 @@ if [[ "$action" == stage || "$action" == assets ]]; then
   ssh -o BatchMode=yes "$host" "mkdir -p '$release' /home/ubuntu/csim/shared /home/ubuntu/csim/backups"
   git archive "$revision" | ssh -o BatchMode=yes "$host" "tar -xf - -C '$release'"
 elif [[ "$action" != activate ]]; then exit 2; fi
-ssh -o BatchMode=yes "$host" bash -s -- "$release" "$profile" "$action" <<'REMOTE'
+ssh -o BatchMode=yes "$host" bash -s -- "$release" "$profile" "$action" "$only" <<'REMOTE'
 set -euo pipefail
-cd "$1"; profile="$2"; action="$3"; revision="${1##*/}"
+cd "$1"; profile="$2"; action="$3"; only="${4:-}"; revision="${1##*/}"
 shared="/home/ubuntu/csim/shared/.env.$profile"
 # Saved dashboard edits are authoritative during an active editor review.
 # Staging an image is safe; activation or asset imports must wait for export
@@ -49,6 +53,7 @@ if [[ "$action" == assets ]]; then
       packages+=(standard-month-selectors standard-month-selectors-examples)
     fi
   fi
+  [[ -z "$only" ]] || packages=("$only")
   for package in "${packages[@]}"; do
     docker exec -e CSIM_PROJECT_ROOT="$target" "$container" python "$target/scripts/dashboard_import.py" import --profile "$package" </dev/null
     docker exec -e CSIM_PROJECT_ROOT="$target" "$container" python "$target/scripts/verify_import.py" --profile "$package" </dev/null

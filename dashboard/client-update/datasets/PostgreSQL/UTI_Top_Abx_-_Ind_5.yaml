@@ -12,6 +12,7 @@ sql: |
   {% set applied_time = get_time_filter('month_date', strftime='%Y-%m-%d %H:%M:%S') %}
   {% set start_at = from_dttm if from_dttm is defined else applied_time.from_expr %}
   {% set end_at = to_dttm if to_dttm is defined else applied_time.to_expr %}
+  {% set grain = {'P1M': 'month', 'P3M': 'quarter', 'P1Y': 'year'}.get(time_grain, 'month') %}
   WITH csim_source AS (
   WITH raw_data AS (
       SELECT
@@ -59,9 +60,9 @@ sql: |
               (CASE WHEN i.tx___4 = 1 THEN 'Fluoroquinolone' END),
               (CASE WHEN i.tx___5 = 1 THEN 'Nitrofurantoin' END),
               (CASE WHEN i.tx___6 = 1 THEN 'TMP/SMX' END),
-              (CASE WHEN i.tx___7 = 1 AND (i.other_tx___1 = 1 OR i.other_tx___2 = 1 OR i.other_tx___4 = 1)
+              (CASE WHEN (i.other_tx___1 = 1 OR i.other_tx___2 = 1 OR i.other_tx___4 = 1)
                     THEN 'Oral beta-lactam' END),
-              (CASE WHEN i.tx___7 = 1 AND (i.other_tx___3 = 1 OR i.other_tx___5 = 1 OR i.other_tx___6 = 1
+              (CASE WHEN (i.other_tx___3 = 1 OR i.other_tx___5 = 1 OR i.other_tx___6 = 1
                          OR i.other_tx___7 = 1 OR i.other_tx___8 = 1 OR i.other_tx___9 = 1
                          OR i.other_tx___10 = 1 OR i.other_tx___11 = 1 OR i.other_tx___12 = 1)
                     THEN 'Other' END)
@@ -146,27 +147,36 @@ sql: |
       SELECT * FROM cohort_abx
   ),
 
-  ranked AS (
-      SELECT
-          *,
-          ROW_NUMBER() OVER (
-              PARTITION BY hosp_code, location_code, month_date
-              ORDER BY prescription_count DESC, antibiotic_name
-          ) AS rnk
-      FROM all_levels
+  unranked AS (
+      SELECT * FROM all_levels
   )
 
   SELECT
       hosp_num, hosp_code, state,
       location_name, location_code, month_date,
-      antibiotic_name, prescription_count, rnk
-  FROM ranked
-  WHERE rnk <= 3
-  ORDER BY month_date, hosp_code, location_code, rnk
-  ), observed AS (
+      antibiotic_name, prescription_count
+  FROM unranked
+  ), selected AS (
     SELECT * FROM csim_source WHERE TRUE
     {% if start_at %} AND month_date >= TIMESTAMP '{{ start_at }}' {% endif %}
     {% if end_at %} AND month_date < TIMESTAMP '{{ end_at }}' {% endif %}
+  ), period_rank AS (
+    SELECT hosp_code, location_code, antibiotic_name,
+           date_trunc('{{ grain }}', month_date) AS period_start,
+           ROW_NUMBER() OVER (
+             PARTITION BY hosp_code, location_code, date_trunc('{{ grain }}', month_date)
+             ORDER BY SUM(prescription_count) DESC, antibiotic_name
+           ) AS rnk
+    FROM selected
+    GROUP BY hosp_code, location_code, antibiotic_name, date_trunc('{{ grain }}', month_date)
+  ), observed AS (
+    SELECT s.*, r.rnk
+    FROM selected s
+    JOIN period_rank r ON r.hosp_code = s.hosp_code
+      AND r.location_code IS NOT DISTINCT FROM s.location_code
+      AND r.antibiotic_name = s.antibiotic_name
+      AND r.period_start = date_trunc('{{ grain }}', s.month_date)
+    WHERE r.rnk <= 3
   ), bounds AS (
     SELECT {% if start_at %} TIMESTAMP '{{ start_at }}' {% else %} first_month {% endif %} AS start_at,
            {% if end_at %} TIMESTAMP '{{ end_at }}' {% else %} last_month + INTERVAL '1 month' {% endif %} AS end_at

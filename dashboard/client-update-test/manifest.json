@@ -4,6 +4,7 @@
   "clientBaselineSha256": "e26150df97ed91545916440f186ae882a83d7fff0811049a80797fafe829e619",
   "reviewedSource": "sources/live-review/2026-09-17T163028Z",
   "panelCoverageOverlay": "dashboard/overlays/beth-panel-coverage.json",
+  "metricCorrections": "scripts/metric_corrections.rb",
   "charts": 21,
   "datasets": 6,
   "filters": 6,

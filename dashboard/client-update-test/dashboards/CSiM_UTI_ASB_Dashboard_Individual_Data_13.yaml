@@ -577,7 +577,9 @@ position:
     children: []
     id: MARKDOWN-4LE_6MIsEUYEjgMUcvAyM
     meta:
-      code: "**Use the COMPARISON FILTERS for the graphs below**"
+      code: "**Use the COMPARISON FILTERS for the graphs below** Choose **Your hospital**
+        to fill the hospital charts. Only patients who received an antibiotic are
+        counted."
       height: 6
       width: 12
     parents:
@@ -631,7 +633,9 @@ position:
     children: []
     id: MARKDOWN-Fkr0aRTAWrrVJZK3ze6b4
     meta:
-      code: "**Use the COMPARISON FILTERS for the graphs below**"
+      code: "**Use the COMPARISON FILTERS for the graphs below** Choose **Your hospital**
+        to fill the hospital charts. Only patients who received an antibiotic are
+        counted."
       height: 6
       width: 12
     parents:
@@ -670,10 +674,12 @@ position:
     children: []
     id: MARKDOWN-dmqWGw3wWo5dFYGn-enHs
     meta:
-      code: "|   |\r\n|:---:|\r\n| Number of treated asymptomatic patients with a
-        positive urine culture or urinalysis (pyuria or nitrituria) |\r\n| ______________________________________________________________________|\r\n|
-        Number of treated patients (symptomatic and asymptomatic) with a positive
-        urine culture or urinalysis (pyuria or nitrituria) |\r\n\r\n\r\n"
+      code: |
+        |   |
+        |:---:|
+        | Treated patients with no symptoms and a positive urine culture, plus treated patients with no symptoms, a negative urine culture and a positive urinalysis (pyuria or nitrituria) |
+        | ______________________________________________________________________|
+        | All treated patients with a positive urine culture, plus treated patients with no symptoms, a negative urine culture and a positive urinalysis (pyuria or nitrituria) |
       height: 26
       width: 6
     parents:
@@ -723,7 +729,7 @@ position:
       code: |-
         ## **✨Goal:** Lower % is better!
 
-        ### This metric accounts for diagnosing UTI with urinalysis rather than urine culture data.
+        ### This metric accounts for diagnosing UTI with urinalysis as well as urine culture data.
 
         #### The cohort and state averages are weighted by the number of urine cultures submitted by the hospitals.
       height: 26
@@ -3280,7 +3286,7 @@ metadata:
     controlValues:
       creatable: false
       defaultToFirstItem: false
-      enableEmptyFilter: false
+      enableEmptyFilter: true
       inverseSelection: false
       multiSelect: false
       searchAllOptions: false
@@ -3323,9 +3329,11 @@ metadata:
       enableEmptyFilter: false
     defaultDataMask:
       extraFormData:
-        time_range: '2025-09-01T00:00:00 : 2026-09-01T00:00:00'
+        time_range: 'DATETRUNC(DATEADD(DATETIME(''today''), -11, MONTH), MONTH) :
+          DATETRUNC(DATEADD(DATETIME(''today''), 1, MONTH), MONTH)'
       filterState:
-        value: '2025-09-01T00:00:00 : 2026-09-01T00:00:00'
+        value: 'DATETRUNC(DATEADD(DATETIME(''today''), -11, MONTH), MONTH) : DATETRUNC(DATEADD(DATETIME(''today''),
+          1, MONTH), MONTH)'
     defaultValueQueriesData:
     description: ''
     filterType: filter_time
@@ -3505,7 +3513,7 @@ metadata:
     controlValues:
       creatable: false
       defaultToFirstItem: false
-      enableEmptyFilter: false
+      enableEmptyFilter: true
       inverseSelection: false
       multiSelect: false
       searchAllOptions: false

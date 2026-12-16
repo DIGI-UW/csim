@@ -46,7 +46,7 @@ params:
     operator: TEMPORAL_RANGE
     subject: month_date
   group_others_when_limit_reached: false
-  row_limit: 1000
+  row_limit: 10000
   truncate_metric: true
   show_empty_columns: true
   comparison_type: values

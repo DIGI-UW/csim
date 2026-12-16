@@ -81,9 +81,9 @@ sql: |
               NULLIF(SUM(CASE WHEN i.ucx_positive = 1 AND i.tx___1 = 0 THEN 1 ELSE 0 END) +
                      SUM(CASE WHEN i.ucx_positive = 0 AND i.urinalysis = 1 AND i.sign_symp = 0 AND i.tx___1 = 0 THEN 1 ELSE 0 END), 0) AS inappdx_aspn,
           SUM(CASE WHEN i.ucx_positive = 1 AND i.sign_symp = 0 THEN 1 ELSE 0 END)::FLOAT /
-              NULLIF(COUNT(*), 0) AS prev,
-          SUM(CASE WHEN i.tx___1 = 0 THEN 1 ELSE 0 END)::FLOAT /
-              NULLIF(COUNT(*), 0) AS txrate,
+              NULLIF(SUM(CASE WHEN i.ucx_positive = 1 THEN 1 ELSE 0 END), 0) AS prev,
+          SUM(CASE WHEN i.ucx_positive = 1 AND i.sign_symp = 0 AND i.tx___1 = 0 THEN 1 ELSE 0 END)::FLOAT /
+              NULLIF(SUM(CASE WHEN i.ucx_positive = 1 AND i.sign_symp = 0 THEN 1 ELSE 0 END), 0) AS txrate,
           SUM(CASE WHEN i.urinalysis = 1 THEN 1 ELSE 0 END)::FLOAT /
               NULLIF(COUNT(*), 0) AS pos_ua_rate,
           SUM(CASE WHEN i.tx___1 = 0 AND i.duration IS NOT NULL THEN i.duration ELSE 0 END)::FLOAT /
@@ -123,9 +123,9 @@ sql: |
               NULLIF(SUM(CASE WHEN i.ucx_positive = 1 AND i.tx___1 = 0 THEN 1 ELSE 0 END) +
                      SUM(CASE WHEN i.ucx_positive = 0 AND i.urinalysis = 1 AND i.sign_symp = 0 AND i.tx___1 = 0 THEN 1 ELSE 0 END), 0) AS inappdx_aspn,
           SUM(CASE WHEN i.ucx_positive = 1 AND i.sign_symp = 0 THEN 1 ELSE 0 END)::FLOAT /
-              NULLIF(COUNT(*), 0) AS prev,
-          SUM(CASE WHEN i.tx___1 = 0 THEN 1 ELSE 0 END)::FLOAT /
-              NULLIF(COUNT(*), 0) AS txrate,
+              NULLIF(SUM(CASE WHEN i.ucx_positive = 1 THEN 1 ELSE 0 END), 0) AS prev,
+          SUM(CASE WHEN i.ucx_positive = 1 AND i.sign_symp = 0 AND i.tx___1 = 0 THEN 1 ELSE 0 END)::FLOAT /
+              NULLIF(SUM(CASE WHEN i.ucx_positive = 1 AND i.sign_symp = 0 THEN 1 ELSE 0 END), 0) AS txrate,
           SUM(CASE WHEN i.urinalysis = 1 THEN 1 ELSE 0 END)::FLOAT /
               NULLIF(COUNT(*), 0) AS pos_ua_rate,
           SUM(CASE WHEN i.tx___1 = 0 AND i.duration IS NOT NULL THEN i.duration ELSE 0 END)::FLOAT /
@@ -167,8 +167,8 @@ sql: |
       SUM(dur_cat_1), SUM(dur_cat_2), SUM(dur_cat_3), SUM(dur_cat_4),
       SUM(inappdx * ucsub) / NULLIF(SUM(CASE WHEN inappdx IS NOT NULL THEN ucsub ELSE 0 END), 0),
       SUM(inappdx_aspn * ucsub) / NULLIF(SUM(CASE WHEN inappdx_aspn IS NOT NULL THEN ucsub ELSE 0 END), 0),
-      SUM(prev * ucsub) / NULLIF(SUM(ucsub), 0),
-      SUM(txrate * ucsub) / NULLIF(SUM(ucsub), 0),
+      SUM(prev * ucsub) / NULLIF(SUM(CASE WHEN prev IS NOT NULL THEN ucsub ELSE 0 END), 0),
+      SUM(txrate * ucsub) / NULLIF(SUM(CASE WHEN txrate IS NOT NULL THEN ucsub ELSE 0 END), 0),
       SUM(pos_ua_rate * ucsub) / NULLIF(SUM(ucsub), 0),
       SUM(CASE WHEN medabxdur IS NOT NULL THEN medabxdur * ucsub ELSE 0 END) /
           NULLIF(SUM(CASE WHEN medabxdur IS NOT NULL THEN ucsub ELSE 0 END), 0)
@@ -188,8 +188,8 @@ sql: |
       SUM(dur_cat_1), SUM(dur_cat_2), SUM(dur_cat_3), SUM(dur_cat_4),
       SUM(inappdx * ucsub) / NULLIF(SUM(CASE WHEN inappdx IS NOT NULL THEN ucsub ELSE 0 END), 0),
       SUM(inappdx_aspn * ucsub) / NULLIF(SUM(CASE WHEN inappdx_aspn IS NOT NULL THEN ucsub ELSE 0 END), 0),
-      SUM(prev * ucsub) / NULLIF(SUM(ucsub), 0),
-      SUM(txrate * ucsub) / NULLIF(SUM(ucsub), 0),
+      SUM(prev * ucsub) / NULLIF(SUM(CASE WHEN prev IS NOT NULL THEN ucsub ELSE 0 END), 0),
+      SUM(txrate * ucsub) / NULLIF(SUM(CASE WHEN txrate IS NOT NULL THEN ucsub ELSE 0 END), 0),
       SUM(pos_ua_rate * ucsub) / NULLIF(SUM(ucsub), 0),
       SUM(CASE WHEN medabxdur IS NOT NULL THEN medabxdur * ucsub ELSE 0 END) /
           NULLIF(SUM(CASE WHEN medabxdur IS NOT NULL THEN ucsub ELSE 0 END), 0)
@@ -220,7 +220,7 @@ sql: |
          o.inappdx, o.inappdx_aspn, o.prev, o.txrate, o.pos_ua_rate, o.medabxdur
   FROM dimensions d CROSS JOIN calendar c
   LEFT JOIN observed o ON o.hosp_code = d.hosp_code
-    AND o.location_code = d.location_code AND o.month_date = c.month_date
+    AND o.location_code IS NOT DISTINCT FROM d.location_code AND o.month_date = c.month_date
   ORDER BY c.month_date, d.hosp_code, d.location_code
 params:
 template_params:

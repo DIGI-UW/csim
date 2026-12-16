@@ -1,5 +1,7 @@
 # CSiM client delivery
 
+**December 2026:** the September package carried two wrong ASB measures and other errors. The corrected package and its status are in [release/client-update](release/client-update/README.md). Statements below that calculations are unchanged describe the September version.
+
 The client receives an update to its familiar Individual Data dashboard on
 official Superset 6.1.0. Beth's accepted wording, layout and chart edits belong
 in that update, alongside the date, filtering and presentation corrections.
