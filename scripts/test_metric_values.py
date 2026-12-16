@@ -25,7 +25,7 @@ import psycopg2
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = ['client-update', 'client-update-test']
+PACKAGES = ['client-update', 'client-update-test', 'client-update-review']
 HISTORICAL = ['UTI Individual Historical', 'UTI Individual Historical 2024-2025']
 SPEC = json.loads((ROOT / 'data/metric-cases.json').read_text())
 

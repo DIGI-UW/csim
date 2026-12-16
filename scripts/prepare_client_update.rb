@@ -4,6 +4,7 @@ require 'digest'
 require 'fileutils'
 require 'json'
 require 'yaml'
+require_relative 'metric_corrections'
 
 module ClientUpdate
   ROOT = File.expand_path('..', __dir__)
@@ -21,6 +22,7 @@ module ClientUpdate
     'sources/live-review/2026-09-17T163028Z/unpacked/dashboard/dashboard_export_20260917T163029'
   )
   OVERLAY = File.join(ROOT, 'dashboard/overlays/beth-panel-coverage.json')
+  CLIENT_ARCHIVE = Dir[File.join(CLIENT_EXPORT, '*.zip')].fetch(0)
   BASELINE = File.join(ROOT, 'dashboard', PROFILE.sub('update', 'baseline'))
   UPDATE = File.join(ROOT, 'dashboard', PROFILE)
   # The review renamed and redefined the latest-data card that the test export
@@ -115,7 +117,7 @@ module ClientUpdate
     File.write(File.join(BASELINE, 'manifest.json'), JSON.pretty_generate({
       'profile' => 'client-baseline',
       'source' => CLIENT_NAME,
-      'sourceSha256' => Digest::SHA256.file(File.join(CLIENT_EXPORT, 'dashboard.zip')).hexdigest,
+      'sourceSha256' => Digest::SHA256.file(CLIENT_ARCHIVE).hexdigest,
       'charts' => Dir[File.join(CLIENT, 'charts/*.yaml')].length,
       'datasets' => 6,
       'filters' => 6,
@@ -145,6 +147,9 @@ module ClientUpdate
     raise "Reviewed dashboard lost client charts: #{missing_client_charts}" unless missing_client_charts.empty?
 
     apply_panel_overlay(reviewed_dashboard, reviewed_charts)
+    reviewed_datasets.each_value { |(_, dataset)| MetricCorrections.dataset!(dataset) }
+    reviewed_charts.each_value { |(_, chart)| MetricCorrections.chart!(chart) }
+    MetricCorrections.dashboard!(reviewed_dashboard)
     relations = relation_mapping(client_datasets, reviewed_datasets)
     uuid_mapping = {reviewed_database.fetch('uuid') => client_database.fetch('uuid'),
                     reviewed_dashboard.fetch('uuid') => client_dashboard.fetch('uuid')}
@@ -194,9 +199,10 @@ module ClientUpdate
     File.write(File.join(UPDATE, 'manifest.json'), JSON.pretty_generate({
       'profile' => 'client-update',
       'clientBaseline' => CLIENT_NAME,
-      'clientBaselineSha256' => Digest::SHA256.file(File.join(CLIENT_EXPORT, 'dashboard.zip')).hexdigest,
+      'clientBaselineSha256' => Digest::SHA256.file(CLIENT_ARCHIVE).hexdigest,
       'reviewedSource' => 'sources/live-review/2026-09-17T163028Z',
       'panelCoverageOverlay' => 'dashboard/overlays/beth-panel-coverage.json',
+      'metricCorrections' => 'scripts/metric_corrections.rb',
       'charts' => 21,
       'datasets' => 6,
       'filters' => 6,

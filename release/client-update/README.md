@@ -3,6 +3,23 @@
 This directory contains the tested update for the client's existing **CSiM
 UTI/ASB Dashboard [Individual Data]** on official Superset 6.1.0.
 
+## Status
+
+Corrected in December 2026 and rehearsed on an isolated Superset 6.1.0. Not sent
+to the client. Compare a fresh production export first: production was edited by
+hand on September 21, and this package does not contain that edit.
+
+Changes since September 17 (definitions and open questions are in
+[METRICS.md](../../METRICS.md)):
+
+- ASB prevalence divides by positive cultures; ASB treatment rate covers ASB cases only.
+- Top antibiotics counts drugs recorded on the old form, and picks its top three
+  for the month, quarter or year shown.
+- The latest-month tables show every hospital selected.
+- Location and Cohort/State must have a value, so totals are not doubled.
+- The dashboard opens on the latest twelve calendar months.
+- The UTI + ASPN text describes what the chart calculates.
+
 ## Files
 
 - `manual/` — three ordered ZIP files for installation through the official

@@ -18,7 +18,7 @@ ROOT = Path(os.environ.get('CSIM_PROJECT_ROOT', '/repro'))
 STANDARD_PROFILES = ('standard', 'standard-examples', 'development', 'development-examples', 'standard-sortable', 'development-sortable', 'standard-sortable-examples', 'development-sortable-examples')
 STANDARD_PROFILES += ('standard-month-selectors', 'standard-month-selectors-examples')
 MONTH_PROFILES = ('reconciled-months', 'reconciled-months-examples')
-CLIENT_PROFILES = ('client-baseline', 'client-update', 'client-baseline-test', 'client-update-test')
+CLIENT_PROFILES = ('client-baseline', 'client-update', 'client-baseline-test', 'client-update-test', 'client-baseline-review', 'client-update-review')
 
 
 def omits_database(profile: str) -> bool:

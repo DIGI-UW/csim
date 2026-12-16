@@ -109,4 +109,15 @@ class ClientUpdateTest < Minitest::Test
     assert dashboard.dig('metadata').key?('color_scheme')
     assert_equal false, manifest['reportingRowsIncluded']
   end
+
+  def test_filters_open_on_recent_data_and_never_mix_locations
+    dashboard = read(Dir[File.join(@update, 'dashboards/*.yaml')].fetch(0))
+    filters = dashboard.dig('metadata', 'native_filter_configuration').to_h { |item| [item['name'], item] }
+    ['Location of Urine Culture Collection', 'Cohort/State'].each do |name|
+      assert_equal true, filters.fetch(name).dig('controlValues', 'enableEmptyFilter'), name
+    end
+    range = filters.fetch('Time Period').dig('defaultDataMask', 'extraFormData', 'time_range')
+    assert_includes range, "DATETIME('today')"
+    refute_match(/\d{4}-\d\d/, range)
+  end
 end

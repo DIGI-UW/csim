@@ -1,7 +1,7 @@
 ---
 slice_name: Abx duration (latest comparison) - Ind
 description: Latest available month — independent of Time Period and Time Unit. Choose
-  one numeric hospital in Hospital and State. The table shows that hospital’s latest
+  one or more hospitals in Hospital and State. Each row shows a hospital’s latest
   available reporting month and compares it with its state and cohort, across all
   collection locations.
 certified_by:
@@ -24,8 +24,7 @@ params:
   percent_metrics: []
   adhoc_filters:
   - expressionType: SQL
-    sqlExpression: "{{ filter_values('hosp_code') | length }} = 1 AND hosp_code ~
-      '^[0-9]+([.][0-9]+)?$'"
+    sqlExpression: hosp_code ~ '^[0-9]+([.][0-9]+)?$'
     clause: WHERE
     isExtra: false
     filterOptionName: filter_csim_selected_hospital

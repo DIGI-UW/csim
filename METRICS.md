@@ -42,3 +42,13 @@ bash scripts/run_metric_tests.sh
 ```
 
 Work out an expected value from the definitions above, not from dashboard output. Known errors are listed under `knownFailures`; fixing one requires removing its entry.
+
+The corrections to the reviewed dashboard are applied by `scripts/metric_corrections.rb` whenever a package is built. Rebuild all three with:
+
+```sh
+ruby scripts/prepare_client_update.rb
+CSIM_CLIENT_BASELINE=test-september-2026 CSIM_UPDATE_PROFILE=client-update-test ruby scripts/prepare_client_update.rb
+CSIM_CLIENT_BASELINE=beth-september-17-2026 CSIM_UPDATE_PROFILE=client-update-review ruby scripts/prepare_client_update.rb
+```
+
+`client-update` is for client production, `client-update-test` for the test instance and `client-update-review` for our review site. Older folders under `dashboard/` keep the uncorrected measures.

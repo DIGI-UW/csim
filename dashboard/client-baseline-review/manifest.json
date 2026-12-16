@@ -1,0 +1,9 @@
+{
+  "profile": "client-baseline",
+  "source": "beth-september-17-2026",
+  "sourceSha256": "7df86ad4c8d45ef1ac3ef2ea898381d13c3a5b7a68375594a531f972c65c9cc3",
+  "charts": 21,
+  "datasets": 6,
+  "filters": 6,
+  "reportingRowsIncluded": false
+}

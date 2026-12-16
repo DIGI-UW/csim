@@ -48,7 +48,7 @@ params:
     subject: month_date
   group_others_when_limit_reached: false
   order_desc: false
-  row_limit: 1000
+  row_limit: 10000
   truncate_metric: true
   show_empty_columns: true
   comparison_type: values

@@ -102,13 +102,5 @@
      "why": "One row per chosen hospital. 71 February: (4+21)/4 = 6.25, shown to one decimal. 72 January: 9.5.",
      "columns": ["Your Hospital (Days)"], "expect": {"71|Your Hospital (Days)": "63/10", "72|Your Hospital (Days)": "95/10"}}
   ],
-  "knownFailures": {
-    "prevalence-overall": "Divides by all submissions instead of positive cultures.",
-    "treatment-overall": "Shows all treated patients over all submissions instead of treated ASB over ASB.",
-    "antibiotics-old-form": "Requires tx___7, which the old form does not tick.",
-    "antibiotics-quarter-own": "Keeps three drugs per month before adding months, so a quarter loses prescriptions.",
-    "antibiotics-quarter-cohort": "Keeps three drugs per month before adding months, so a quarter loses prescriptions.",
-    "latest-diagnosis-hospital-and-cohort": "Returns no rows unless exactly one value is selected.",
-    "latest-duration-two-hospitals": "Returns no rows unless exactly one value is selected."
-  }
+  "knownFailures": {}
 }
